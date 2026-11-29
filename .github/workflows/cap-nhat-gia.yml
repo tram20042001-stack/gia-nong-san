@@ -1,0 +1,27 @@
+name: Cập nhật giá dự phòng (cà phê, hồ tiêu)
+
+on:
+  schedule:
+    - cron: "37 3 * * *"   # 10:37 sáng giờ Việt Nam, sau tác vụ Claude 9:13
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4
+      - run: python scripts/cap_nhat_gia.py data.json
+      - name: Lưu thay đổi
+        run: |
+          if git diff --quiet; then echo "Không có giá mới"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Cập nhật giá tự động (Sở Công Thương Đắk Lắk)"
+          git push
