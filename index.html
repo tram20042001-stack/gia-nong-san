@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giá Nông Sản Hôm Nay</title>
+<meta name="description" content="Giá cà phê, hồ tiêu, lúa gạo, heo hơi, sầu riêng, phân bón, thuốc BVTV và giá đất nông nghiệp Việt Nam, cập nhật mỗi sáng, kèm dự báo xu hướng.">
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Giá nông sản">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HXQ5NVNRP8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-HXQ5NVNRP8');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: thẳng thắn, dễ đọc cho bà con nông dân, chữ to, số rõ.
+   IDEA: tấm bảng giá treo ở đại lý thu mua đầu làng — mỗi dòng một mặt hàng, giá viết to.
+   PICTURE: chính bảng giá (danh sách) + biểu đồ lịch sử và dự báo khi bấm vào một mặt hàng.
+   COLOUR and TYPE: xanh lá ruộng lúa đậm làm nền đầu trang, vàng lúa chín làm điểm nhấn; Be Vietnam Pro.
+   LAYOUT: một cột trên điện thoại, hai cột trên màn hình rộng; tiêu đề nhỏ, bảng giá ngay dưới. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f2,#0d1a13);--card:light-dark(#ffffff,#13241a);--ink:light-dark(#13201a,#e9efe9);--mute:light-dark(#5b6b61,#9db0a3);
+--line:light-dark(#e2e7df,#22382a);--brand:#14532d;--brand2:light-dark(#14532d,#0f3d22);--gold:#e8b43a;
+--up:light-dark(#0f7a3d,#4ade80);--dn:light-dark(#c0262d,#f87171);--flat:light-dark(#6b7280,#9ca3af);
+--hold:light-dark(#e7f5ec,#173a25);--sell:light-dark(#fdecec,#3a1717);--mid:light-dark(#fbf3df,#3a3017)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+.top{background:var(--brand2);color:#f3f7f1;padding:20px max(4vw,16px) 18px}
+.top h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;text-wrap:balance;font-weight:800}
+.top p{margin:6px 0 0;color:#cfe3d4;font-size:14px}
+.top .st{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.1);padding:4px 10px;border-radius:99px;margin-top:10px;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.wrap{max-width:1100px;margin:0 auto;padding:14px max(4vw,12px) 40px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.chip:focus-visible,.row:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;cursor:pointer;text-align:left;color:inherit;width:100%}
+.row .nm{font-weight:700;font-size:17px;line-height:1.25}
+.row .sub{color:var(--mute);font-size:13px}
+.row .pr{text-align:right;font-weight:800;font-size:24px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .u{font-size:13px;font-weight:500;color:var(--mute)}
+.row .ft{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ch{font-weight:700;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.dn{color:var(--dn)}.fl{color:var(--flat)}
+.spark{width:96px;height:28px;margin-left:auto}
+.bd{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.b-hold{background:var(--hold);color:var(--up)}.b-sell{background:var(--sell);color:var(--dn)}.b-mid{background:var(--mid);color:light-dark(#8a5a00,#f5c96b)}
+.hit{outline:2px solid var(--gold)}
+.msg{padding:28px 16px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:14px}
+.back{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin-bottom:12px}
+.dh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.dh h2{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.1}
+.big{font-size:clamp(34px,9vw,52px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.seg{display:flex;gap:6px;margin:4px 0 8px}
+.seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+.fc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.fc div{background:var(--bg);border-radius:10px;padding:10px}
+.fc b{display:block;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fc span{font-size:13px;color:var(--mute)}
+.adv{border-radius:14px;padding:14px;margin-top:12px}
+.adv h3{margin:0 0 4px;font-size:20px}
+.adv p{margin:0}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.tg{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tg input{width:160px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
+.btn.o{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.small{font-size:13px;color:var(--mute)}
+.lk{margin:6px 0 0;padding-left:18px}.lk li{margin:6px 0}.lk a{color:var(--up);font-weight:600;text-underline-offset:3px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
+@media(max-width:600px){.row .pr{font-size:22px}.spark{width:80px}.fc b{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.row{transition:transform .12s}.row:active{transform:scale(.985)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Giá nông sản hôm nay</h1>
+  <p>Giá nông sản, phân bón, thuốc BVTV và giá đất nông nghiệp, kèm dự báo xu hướng để bà con chọn thời điểm bán và mua.</p>
+  <div class="st"><span class="dot"></span><span id="status">Đang tải dữ liệu…</span></div>
+</header>
+<main class="wrap" id="app">
+  <div class="msg">Đang tải bảng giá…</div>
+</main>
+<script type="application/json" id="snap">{}</script>
+<script>
+{
+const app=document.getElementById('app'),statusEl=document.getElementById('status');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>isFinite(v)?Math.round(v).toLocaleString('vi-VN'):'–';
+const pct=e=>(e>0?'+':'')+(e*100).toFixed(1).replace('.',',')+'%';
+const vnDate=d=>{const p=String(d).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:esc(d)};
+const day=d=>Date.parse(String(d)+'T00:00:00Z')/864e5;
+const GROUPS=[['all','Tất cả'],['fav','★ Đang theo dõi'],['caphe','Cà phê & tiêu'],['lua','Lúa gạo'],['channuoi','Chăn nuôi'],['traicay','Trái cây'],['phanbon','Phân bón'],['bvtv','Thuốc BVTV'],['dat','Giá đất nông nghiệp']];
+let lands=[];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let items=[],meta=null,group=store.get('group','all'),H=14,loaded=false;
+let favs=store.get('favs',[]),targets=store.get('targets',{});
+let ro=null;
+
+function series(it){return (Array.isArray(it.hist)?it.hist:[]).filter(x=>x&&x.d&&isFinite(+x.v)&&+x.v>0).map(x=>({d:String(x.d),t:day(x.d),v:+x.v})).sort((a,b)=>a.t-b.t)}
+
+function forecast(it){
+  const p=series(it).slice(-14),n=p.length;if(!n)return null;
+  const last=p[n-1];
+  if(n<2)return{n,last,sig:.02,f:()=>last.v,band:()=>[last.v,last.v],conf:'thấp'};
+  const T=last.t;let sw=0,st=0,sv=0;const w=p.map(x=>Math.exp(-(T-x.t)/12));
+  p.forEach((x,i)=>{sw+=w[i];st+=w[i]*x.t;sv+=w[i]*x.v});
+  const mt=st/sw,mv=sv/sw;let num=0,den=0;
+  p.forEach((x,i)=>{num+=w[i]*(x.t-mt)*(x.v-mv);den+=w[i]*((x.t-mt)**2)});
+  const b=den>0?num/den:0;const r=[];
+  for(let i=1;i<n;i++){const dt=Math.max(1,p[i].t-p[i-1].t);r.push(Math.log(p[i].v/p[i-1].v)/Math.sqrt(dt))}
+  let sig=Math.sqrt(r.reduce((s,x)=>s+x*x,0)/r.length)||.01;sig=Math.min(Math.max(sig,.004),.08);
+  const phi=n>=5?.94:.88,damp=k=>phi*(1-phi**k)/(1-phi);
+  const f=k=>Math.min(Math.max(last.v+b*damp(k),last.v*.75),last.v*1.25);
+  const band=k=>{const s=1.28*sig*Math.sqrt(k)*(n<4?1.5:1),v=f(k);return[v*Math.exp(-s),v*Math.exp(s)]};
+  return{n,last,sig,f,band,conf:n>=7?'khá':n>=4?'trung bình':'thấp (ít dữ liệu)'};
+}
+function advise(fc,h,it){
+  if(!fc||fc.n<3)return null;
+  const e=(fc.f(h)-fc.last.v)/fc.last.v,lim=Math.max(.02,fc.sig*Math.sqrt(h)*.5);
+  if(it&&it.kind==='input'){
+    if(e>lim)return{k:'sell',t:'Nên mua sớm',p:'Giá vật tư dự báo tăng khoảng '+pct(e)+' trong '+h+' ngày tới. Nếu sắp vào vụ, nên mua đủ lượng cần dùng sớm.'};
+    if(e<-lim)return{k:'hold',t:'Có thể chờ mua',p:'Giá dự báo giảm khoảng '+pct(e)+' trong '+h+' ngày tới. Nếu chưa cần gấp, có thể chờ thêm rồi mua.'};
+    return{k:'mid',t:'Mua theo nhu cầu',p:'Giá dự báo đi ngang ('+pct(e)+'). Mua vừa đủ dùng, so giá vài đại lý trước khi mua.'};
+  }
+  if(e>lim)return{k:'hold',t:'Có thể chờ thêm',p:'Dự báo giá nhích lên khoảng '+pct(e)+' trong '+h+' ngày tới. Nếu còn kho chứa và không cần tiền gấp, có thể giữ hàng hoặc bán dần từng phần.'};
+  if(e<-lim)return{k:'sell',t:'Nên bán sớm',p:'Xu hướng đang đi xuống, dự báo khoảng '+pct(e)+' trong '+h+' ngày tới. Bán phần lớn sớm giúp hạn chế rủi ro mất giá thêm.'};
+  return{k:'mid',t:'Bán dần, theo dõi',p:'Giá dự báo gần như đi ngang ('+pct(e)+' trong '+h+' ngày). Nên chia nhỏ lượng bán và so giá giữa các đại lý.'};
+}
+const OFFICIAL=[
+ ['Bộ Nông nghiệp và Môi trường','https://mae.gov.vn','tin chính sách, thị trường nông sản'],
+ ['Báo Nông nghiệp và Môi trường','https://nongnghiepmoitruong.vn/gia-nong-san-hom-nay-tag111220/','chuyên mục giá nông sản hằng ngày'],
+ ['Sở Công Thương Đắk Lắk','https://socongthuong.daklak.gov.vn/vi/news/thong-tin-gia-ca-thi-truong/','bảng giá cà phê, hồ tiêu do Sở công bố'],
+ ['Hiệp hội Lương thực Việt Nam (VFA)','https://vietfood.org.vn','giá chào gạo xuất khẩu'],
+ ['Báo Quân đội Nhân dân','https://www.qdnd.vn/tag/nong-san-697.html','bản tin nông sản mỗi sáng'],
+ ['Báo Công Thương','https://congthuong.vn','giá lúa gạo, heo hơi, hồ tiêu hằng ngày'],
+ ['Cục Bảo vệ thực vật','https://www.ppd.gov.vn','danh mục thuốc BVTV được phép sử dụng'],
+ ['Phân bón Cà Mau (PVCFC)','https://www.pvcfc.com.vn/gia-phan-bon','bảng giá phân bón theo vùng']];
+function linksHtml(it){const L=(Array.isArray(it.links)?it.links:[]).filter(l=>l&&/^https:\/\//.test(String(l.u)));
+  if(!L.length)return Array.isArray(it.src)&&it.src.length?'<p class="small">Nguồn: '+it.src.map(s=>esc(s)).join(', ')+'</p>':'';
+  return'<div class="panel"><b>Đọc bài gốc</b><ul class="lk">'+L.map(l=>'<li><a href="'+esc(l.u)+'" target="_blank" rel="noopener">'+esc(l.t||l.u)+' ↗</a></li>').join('')+'</ul></div>'}
+function landHtml(){
+  let h='<div class="panel small" style="margin-top:0">Đây là <b>bảng giá đất do HĐND tỉnh, thành phố ban hành</b>, áp dụng từ 01/01/2026 theo Luật Đất đai 2024. Bảng giá này dùng để tính thuế, tiền sử dụng đất và bồi thường khi thu hồi đất. Giá mua bán thực tế ngoài thị trường thường cao hơn nhiều. Giá cụ thể phụ thuộc xã, phường và vị trí thửa đất, nên hãy tra đúng phụ lục của địa phương mình.</div>';
+  if(!lands.length)return h+'<div class="msg">Chưa có dữ liệu giá đất.</div>';
+  return h+'<div class="board">'+lands.slice().sort((a,b)=>(a.order??99)-(b.order??99)).map(l=>{
+    const L=(Array.isArray(l.links)?l.links:[]).filter(x=>x&&/^https:\/\//.test(String(x.u)));
+    return'<div class="row" style="cursor:default;display:block"><div class="nm">'+esc(l.name)+'</div><div class="sub">'+esc(l.doc||'')+'</div>'+
+    '<table style="margin-top:6px"><tbody>'+(Array.isArray(l.rows)?l.rows:[]).map(r=>'<tr><td>'+esc(r.t)+'</td><td class="n" style="white-space:normal;min-width:9em">'+esc(r.v)+'</td></tr>').join('')+'</tbody></table>'+
+    (l.note?'<p class="small" style="margin:8px 0 0">'+esc(l.note)+'</p>':'')+
+    (L.length?'<ul class="lk">'+L.map(x=>'<li><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t||x.u)+' ↗</a></li>').join('')+'</ul>':'')+'</div>'}).join('')+'</div>';
+}
+function installHtml(){
+  return'<details class="panel"><summary>📱 Dùng như ứng dụng trên điện thoại</summary><p class="small"><b>Android (Chrome):</b> mở trang này, bấm nút ⋮ ở góc trên bên phải, chọn “Thêm vào màn hình chính”, rồi bấm “Thêm”.<br><b>iPhone (Safari):</b> mở trang này, bấm nút Chia sẻ (ô vuông có mũi tên lên), chọn “Thêm vào MH chính”, rồi bấm “Thêm”.<br>Biểu tượng sẽ nằm trên màn hình điện thoại như một ứng dụng, mở ra là thấy giá mới nhất mỗi ngày.</p></details>';
+}
+function change(it){const p=series(it);if(p.length<2)return null;const a=p[p.length-2].v,b=p[p.length-1].v;return{d:b-a,e:(b-a)/a}}
+function chTxt(c,unit){if(!c)return'<span class="ch fl">Mới có dữ liệu</span>';const cls=c.d>0?'up':c.d<0?'dn':'fl',ar=c.d>0?'▲':c.d<0?'▼':'■';return'<span class="ch '+cls+'">'+ar+' '+fmt(Math.abs(c.d))+' ('+pct(c.e)+')</span>'}
+function spark(it){
+  const p=series(it).slice(-10);if(p.length<2)return'';
+  const mn=Math.min(...p.map(x=>x.v)),mx=Math.max(...p.map(x=>x.v)),t0=p[0].t,t1=p[p.length-1].t||1;
+  const pts=p.map(x=>((x.t-t0)/Math.max(1,t1-t0)*94+1).toFixed(1)+','+(26-(x.v-mn)/Math.max(1,mx-mn)*24).toFixed(1)).join(' ');
+  const c=p[p.length-1].v>=p[0].v?'var(--up)':'var(--dn)';
+  return'<svg class="spark" viewBox="0 0 96 28" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="2" stroke-linejoin="round"/></svg>';
+}
+function curOf(it){const c=it.cur||{};const p=series(it);return{v:isFinite(+c.v)?+c.v:(p.length?p[p.length-1].v:NaN),lo:+c.lo,hi:+c.hi,date:c.date||(p.length?p[p.length-1].d:'')}}
+
+function renderList(){
+  const list=items.filter(it=>group==='all'||(group==='fav'?favs.includes(it.id):it.group===group)).sort((a,b)=>(a.order??99)-(b.order??99));
+  let h='<div class="chips" role="toolbar" aria-label="Nhóm hàng">'+GROUPS.map(([k,l])=>'<button class="chip" data-g="'+k+'" aria-pressed="'+(group===k)+'">'+l+'</button>').join('')+'</div>';
+  if(group==='dat'){h+=landHtml();app.innerHTML=h+installHtml();return}
+  if(!loaded)h+='<div class="msg">Đang tải bảng giá…</div>';
+  else if(!items.length)h+='<div class="msg">Chưa có dữ liệu giá. Bảng giá sẽ có sau lần cập nhật đầu tiên.</div>';
+  else if(!list.length)h+='<div class="msg">'+(group==='fav'?'Bạn chưa theo dõi mặt hàng nào. Mở một mặt hàng và bấm “☆ Theo dõi”.':'Nhóm này chưa có mặt hàng.')+'</div>';
+  else h+='<div class="board">'+list.map(it=>{
+    const c=curOf(it),fc=forecast(it),a=advise(fc,14,it),tg=+targets[it.id],hit=tg>0&&(it.kind==='input'?c.v<=tg:c.v>=tg);
+    return'<button class="row'+(hit?' hit':'')+'" data-id="'+esc(it.id)+'">'+
+      '<span><span class="nm">'+(favs.includes(it.id)?'★ ':'')+esc(it.name)+'</span><br><span class="sub">'+esc(it.area||'')+' · '+vnDate(c.date)+'</span></span>'+
+      '<span class="pr">'+fmt(c.v)+'<br><span class="u">'+esc(it.unit||'đ/kg')+'</span></span>'+
+      '<span class="ft">'+chTxt(change(it))+(a?'<span class="bd b-'+a.k+'">'+a.t+'</span>':'')+(hit?'<span class="bd b-hold">Đạt giá mong muốn</span>':'')+spark(it)+'</span></button>'}).join('')+'</div>';
+  h+='<p class="small" style="margin-top:16px">Giá tham khảo tổng hợp từ báo chí và cơ quan nhà nước, cập nhật mỗi sáng. Giá thực tế tại đại lý có thể chênh lệch theo chất lượng hàng. Dự báo chỉ là xu hướng tham khảo, không phải cam kết. Bấm vào từng mặt hàng để xem bài báo gốc.</p>';
+  if(group==='bvtv')h+='<div class="panel small">Chưa có cơ quan nhà nước nào công bố giá thuốc BVTV hằng ngày. Giá ở đây là giá bán lẻ tham khảo tại cửa hàng. Chỉ mua thuốc có trong Danh mục thuốc BVTV được phép sử dụng tại Việt Nam, đọc kỹ nhãn và tuân thủ thời gian cách ly trước khi thu hoạch.</div>';
+  if(group==='phanbon')h+='<div class="panel small">Giá phân bón là giá bán tại đại lý, tổng hợp từ khảo sát của nhà sản xuất và báo chí. Giá thay đổi theo vùng, theo lượng mua và chi phí vận chuyển.</div>';
+  h+='<div class="panel"><b>Nguồn tin chính thống để tra cứu</b><ul class="lk">'+OFFICIAL.map(([t,u,d])=>'<li><a href="'+u+'" target="_blank" rel="noopener">'+t+'</a><span class="small"> — '+d+'</span></li>').join('')+'</ul></div>'+installHtml();
+  app.innerHTML=h;
+}
+
+function drawChart(svg,it){
+  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;
+  const p=series(it),fc=forecast(it);if(!p.length||!fc){svg.innerHTML='';return}
+  const t0=p[0].t,tl=fc.last.t,t1=tl+H;
+  const fpts=[];for(let k=0;k<=H;k++)fpts.push({t:tl+k,v:fc.f(k),b:fc.band(k)});
+  const vals=p.map(x=>x.v).concat(fpts.flatMap(x=>x.b));
+  let mn=Math.min(...vals),mx=Math.max(...vals);const pad=(mx-mn)*.08||mx*.02;mn-=pad;mx+=pad;
+  const L=W<520?8:58,R=12,T=14,B=28;
+  const X=t=>L+(t-t0)/Math.max(1,t1-t0)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(Hh-T-B);
+  let s='';
+  for(let i=0;i<=3;i++){const v=mn+(mx-mn)*i/3,y=Y(v);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/>';if(W>=520)s+='<text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="var(--mute)">'+fmt(v)+'</text>'}
+  s+='<rect x="'+X(tl)+'" y="'+T+'" width="'+(W-R-X(tl))+'" height="'+(Hh-T-B)+'" fill="var(--gold)" opacity=".08"/>';
+  const up=fpts.map(x=>X(x.t)+','+Y(x.b[1])).join(' '),dn=fpts.slice().reverse().map(x=>X(x.t)+','+Y(x.b[0])).join(' ');
+  s+='<polygon points="'+up+' '+dn+'" fill="var(--gold)" opacity=".28"/>';
+  s+='<polyline points="'+fpts.map(x=>X(x.t)+','+Y(x.v)).join(' ')+'" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="6 5"/>';
+  s+='<polyline points="'+p.map(x=>X(x.t)+','+Y(x.v)).join(' ')+'" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linejoin="round"/>';
+  s+=p.map(x=>'<circle cx="'+X(x.t)+'" cy="'+Y(x.v)+'" r="3.5" fill="var(--card)" stroke="var(--brand)" stroke-width="2"/>').join('');
+  s+='<text x="'+L+'" y="'+(Hh-8)+'" font-size="12" fill="var(--mute)">'+vnDate(p[0].d).slice(0,5)+'</text>';
+  s+='<text x="'+X(tl)+'" y="'+(Hh-8)+'" font-size="12" fill="var(--mute)" text-anchor="middle">Mới nhất</text>';
+  s+='<text x="'+(W-R)+'" y="'+(Hh-8)+'" font-size="12" fill="var(--mute)" text-anchor="end">+'+H+' ngày</text>';
+  svg.innerHTML=s;
+}
+
+function renderDetail(id){
+  const it=items.find(x=>x.id===id);
+  if(!it){app.innerHTML='<button class="back" id="bk">← Bảng giá</button><div class="msg">'+(loaded?'Không tìm thấy mặt hàng này.':'Đang tải…')+'</div>';return}
+  const c=curOf(it),fc=forecast(it),a=advise(fc,H,it),fav=favs.includes(id),tg=targets[id]||'',inp=it.kind==='input';
+  const p=series(it),last30=p.filter(x=>x.t>=p[p.length-1].t-30).map(x=>x.v);
+  const hi30=Math.max(...last30),lo30=Math.min(...last30);
+  const fcCells=fc?[7,14,30].map(k=>{const b=fc.band(k);return'<div><span>Sau '+k+' ngày</span><b>'+fmt(fc.f(k))+'</b><span>'+fmt(b[0])+' – '+fmt(b[1])+'</span></div>'}).join(''):'';
+  const regs=Array.isArray(it.regions)?it.regions:[];
+  app.innerHTML='<button class="back" id="bk">← Bảng giá</button>'+
+  '<div class="dh"><div><h2>'+esc(it.name)+'</h2><div class="small">'+esc(it.area||'')+' · Ngày '+vnDate(c.date)+'</div></div>'+
+  '<div style="text-align:right"><div class="big">'+fmt(c.v)+'</div><div class="small">'+esc(it.unit||'đ/kg')+(isFinite(c.lo)&&isFinite(c.hi)&&c.lo>0?' · dao động '+fmt(c.lo)+'–'+fmt(c.hi):'')+'</div><div>'+chTxt(change(it))+'</div></div></div>'+
+  (a?'<div class="adv" style="background:var(--'+a.k+')"><h3 class="'+(a.k==='sell'?'dn':a.k==='hold'?'up':'')+'">'+a.t+'</h3><p>'+a.p+'</p><p class="small" style="margin-top:6px">Độ tin cậy dự báo: '+fc.conf+' · dựa trên '+fc.n+' phiên dữ liệu gần nhất.</p></div>':'')+
+  '<div class="panel"><div class="seg" role="group" aria-label="Khoảng dự báo">'+[7,14,30].map(k=>'<button data-h="'+k+'" aria-pressed="'+(H===k)+'">'+k+' ngày</button>').join('')+'</div>'+
+  '<div class="fig"><svg id="chart" role="img" aria-label="Biểu đồ giá và dự báo"></svg></div>'+
+  '<div class="small">Đường xanh: giá thực tế · Nét đứt vàng: dự báo · Vùng vàng: khoảng dao động có thể (80%).</div>'+
+  '<div class="fc">'+fcCells+'</div>'+
+  (last30.length>1?'<p class="small" style="margin:10px 0 0">30 ngày qua: thấp nhất '+fmt(lo30)+', cao nhất '+fmt(hi30)+'. Giá hiện tại '+(c.v>=hi30*.97?'đang gần đỉnh.':c.v<=lo30*1.03?'đang gần đáy.':'ở mức giữa.')+'</p>':'')+'</div>'+
+  (regs.length?'<div class="panel"><b>Giá theo khu vực</b><table><thead><tr><th>Khu vực</th><th class="n">Giá</th><th class="n">So hôm trước</th></tr></thead><tbody>'+
+    regs.map(r=>{const d=+r.ch;return'<tr><td>'+esc(r.n)+'</td><td class="n">'+fmt(+r.v)+'</td><td class="n '+(d>0?'up':d<0?'dn':'fl')+'">'+(isFinite(d)&&r.ch!==null&&r.ch!==undefined?(d>0?'+':'')+fmt(d):'–')+'</td></tr>'}).join('')+'</tbody></table></div>':'')+
+  '<div class="panel"><b>Giá mong muốn của tôi</b><p class="small" style="margin:2px 0 8px">Khi giá chạm mức này, mặt hàng sẽ được đánh dấu trên bảng giá (lưu trên máy này).</p>'+
+  '<form class="tg" id="tgf"><input id="tgi" inputmode="numeric" placeholder="VD: '+fmt(c.v*1.05)+'" value="'+esc(tg)+'" aria-label="Giá mong muốn"><button class="btn">Lưu</button><button type="button" class="btn o" id="fv">'+(fav?'★ Đang theo dõi':'☆ Theo dõi')+'</button></form>'+
+  (tg?'<p class="small" style="margin:8px 0 0">'+((inp?c.v<=+tg:c.v>=+tg)?'✔ Giá hiện tại đã đạt mức mong muốn.':'Còn cách '+fmt(+tg-c.v)+' ('+pct((+tg-c.v)/c.v)+').')+'</p>':'')+'</div>'+
+  (it.note?'<p class="small">Ghi chú: '+esc(it.note)+'</p>':'')+
+  linksHtml(it)+
+  '<details><summary>Dự báo được tính thế nào?</summary><p class="small">Ứng dụng lấy tối đa 14 phiên giá gần nhất, tính xu hướng có trọng số (phiên mới quan trọng hơn), rồi giảm dần đà tăng/giảm theo thời gian để tránh dự báo quá đà. Khoảng dao động dựa trên mức biến động thực tế của chính mặt hàng. Càng nhiều ngày dữ liệu, dự báo càng đáng tin. Thời tiết, chính sách xuất khẩu, tỷ giá có thể làm giá thay đổi bất ngờ.</p></details>';
+  const svg=document.getElementById('chart');if(ro)ro.disconnect();ro=new ResizeObserver(()=>drawChart(svg,it));ro.observe(svg);
+}
+
+function render(){
+  const id=location.hash.startsWith('#c-')?location.hash.slice(3):'';
+  if(id)renderDetail(id);else{if(ro){ro.disconnect();ro=null}renderList()}
+  if(meta&&meta.updatedAt){const d=new Date(meta.updatedAt);statusEl.textContent='Cập nhật: '+(isNaN(d)?String(meta.updatedAt):d.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}))+' · tự động mỗi sáng'}
+  else if(loaded)statusEl.textContent='Tự động cập nhật mỗi sáng';
+}
+
+app.addEventListener('click',e=>{
+  const g=e.target.closest('[data-g]');if(g){group=g.dataset.g;store.set('group',group);render();return}
+  const r=e.target.closest('.row[data-id]');if(r){H=14;location.hash='c-'+r.dataset.id;window.scrollTo(0,0);return}
+  if(e.target.closest('#bk')){location.hash='';return}
+  const hb=e.target.closest('[data-h]');if(hb){H=+hb.dataset.h;render();return}
+  if(e.target.closest('#fv')){const id=location.hash.slice(3);favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);store.set('favs',favs);render()}
+});
+app.addEventListener('submit',e=>{e.preventDefault();const id=location.hash.slice(3),v=+String(document.getElementById('tgi').value).replace(/\D/g,'');if(v>0)targets[id]=v;else delete targets[id];store.set('targets',targets);render()});
+window.addEventListener('hashchange',render);
+try{const sn=JSON.parse(document.getElementById('snap').textContent);if(Array.isArray(sn.items)){items=sn.items;meta={updatedAt:sn.updatedAt};loaded=true}if(Array.isArray(sn.land))lands=sn.land}catch(e){}
+render();
+
+(async()=>{
+  try{const r=await fetch('data.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const sn=await r.json();
+    if(Array.isArray(sn.items)){items=sn.items;loaded=true}if(Array.isArray(sn.land))lands=sn.land;if(sn.updatedAt)meta={updatedAt:sn.updatedAt};render()}catch(e){}
+})();
+let lastTracked='';window.addEventListener('hashchange',()=>{const id=location.hash.slice(3);if(id&&id!==lastTracked&&window.gtag){lastTracked=id;gtag('event','xem_mat_hang',{mat_hang:id})}});
+}
+</script>
+</body>
+</html>
